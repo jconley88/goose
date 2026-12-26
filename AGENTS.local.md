@@ -1,9 +1,10 @@
 # Local fork notes
 
 Personal fork for my own use (`origin` = jconley88/goose). Changes are local, so the Ready-issue workflow in AGENTS.md doesn't apply. We won't be making contributing PRs to the original repo.
+The toolchain and deps are installed and the app has been built.
 
 ## Decisions
-- Toolchain: Hermit. Run `source bin/activate-hermit` before building/running (once per shell). mise is active globally (incl. node 24) and may shadow Hermit's node; suspect that first on node version errors.
+- Toolchain: Hermit. `mise.toml` puts the repo's `bin/` first on PATH (absolute, so it survives `cd`), and Hermit's wrappers there set up their own tools, so no activation is needed. Check with `command -v node`: it should point into the repo's `bin/`. If it doesn't (e.g. the session's shell snapshot predates the `mise.toml` change; restart the session), fall back to starting commands with `source bin/activate-hermit && ` (exactly, to match the allow rule). mise is active globally (incl. node 24) and may shadow Hermit's node; suspect that first on node version errors.
 - Dev loop: `just run-ui` (or `just run-ui-only` for UI-only changes). `GOOSE_PATH_ROOT=~/.local/share/goose-dev` (set on directory entry by `mise.toml`) so dev builds keep one persistent data dir separate from the installed app's config/sessions.
 - Dev builds rename themselves `goose-dev` (`ui/desktop/src/devAppName.ts`, imported first in `main.ts`; unpackaged only). Electron user data goes to `~/.config/goose-dev` instead of `~/.config/Goose`, which also gives a separate single-instance lock, so dev and installed Goose run side by side.
 - Daily use: my own `.deb`, installed with `dpkg -i` over the official `goose` package. Build: `just release-binary` then `cd ui/desktop && pnpm run make --targets=@electron-forge/maker-deb`. Add a version suffix (e.g. `-jc1`) to tell builds apart.
@@ -23,6 +24,5 @@ Personal fork for my own use (`origin` = jconley88/goose). Changes are local, so
 - Right after creating one, seed its build: copy the main checkout's `target/` into it with `cp -a` (never hardlink; cargo rewrites files in place) and/or kick off a cold `cargo build` straight away.
 
 ## Claude Code
-- The toolchain and deps are installed and the app has been built. The Bash sandbox hides most of `/home/jonathan` outside the repo (`~/.cache/hermit`, `~/.rustup`, `~/.local/share/mise`), so in the sandbox they look missing and `bin/cargo` tries to re-bootstrap Hermit from github.com. Run `cargo` (fmt, build, test, clippy), `pnpm` and `just` with the sandbox disabled. A "missing" toolchain in the sandbox is not evidence that it's missing.
+- The Bash sandbox hides most of `/home/jonathan` outside the repo (`~/.cache/hermit`, `~/.rustup`, `~/.local/share/mise`), so in the sandbox they look missing and `bin/cargo` tries to re-bootstrap Hermit from github.com. Run `cargo` (fmt, build, test, clippy), `pnpm` and `just` with the sandbox disabled. A "missing" toolchain in the sandbox is not evidence that it's missing.
 - JS deps are installed at the pnpm workspace level: `ui/node_modules` (and `ui/node_modules/.bin`), not `ui/desktop/node_modules`.
-- `ls` prints a long listing (permissions, size, date), not bare names, so `ls | grep '^name$'` never matches. Use `test -e` or `ls -d <path>`.
