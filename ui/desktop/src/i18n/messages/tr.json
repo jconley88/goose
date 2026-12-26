@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(güncel)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "Upstream goose {version} yayımlandı. Burada almak için jc-main dalını bu sürüme rebase edin."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "Güncelleme mevcut!"
   },

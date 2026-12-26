@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(terkini)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "goose {version} upstream telah dikeluarkan. Rebase jc-main ke versi itu untuk mendapatkannya di sini."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "Kemas kini tersedia!"
   },

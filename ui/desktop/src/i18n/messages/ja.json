@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(最新)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "アップストリームの goose {version} がリリースされました。ここで使うには jc-main をそのバージョンにリベースしてください。"
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "アップデートがあります！"
   },

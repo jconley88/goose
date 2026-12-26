@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(terbaru)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "goose {version} upstream sudah rilis. Rebase jc-main ke versi itu untuk mendapatkannya di sini."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "Pembaruan tersedia!"
   },

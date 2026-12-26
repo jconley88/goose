@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(актуально)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "Вышел upstream goose {version}. Сделайте rebase jc-main на эту версию, чтобы получить её здесь."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "Доступно обновление!"
   },

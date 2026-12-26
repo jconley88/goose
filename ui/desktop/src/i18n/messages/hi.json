@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(अप टू डेट)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "अपस्ट्रीम goose {version} जारी हो गया है। इसे यहाँ पाने के लिए jc-main को इस पर रीबेस करें।"
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "उपलब्ध अद्यतन!"
   },

@@ -4778,6 +4778,9 @@
   "updateSection.updateAvailable": {
     "defaultMessage": "Update available!"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "Upstream goose {version} is out. Rebase jc-main onto it to get it here."
+  },
   "updateSection.versionAvailable": {
     "defaultMessage": "→ {version} available"
   },

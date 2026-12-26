@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "（為最新版本）"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "上游 goose {version} 已發布。將 jc-main 重定基底到該版本即可在此使用。"
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "有可用的更新！"
   },
