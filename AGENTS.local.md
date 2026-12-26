@@ -1,0 +1,18 @@
+# Local fork notes
+
+Personal fork for my own use (`origin` = jconley88/goose). Changes are local, so the Ready-issue workflow in AGENTS.md doesn't apply. We won't be making contributing PRs to the original repo.
+
+## Decisions
+- Toolchain: Hermit. Run `source bin/activate-hermit` before building/running (once per shell). mise is active globally (incl. node 24) and may shadow Hermit's node; suspect that first on node version errors.
+- Dev loop: `just run-ui` (or `just run-ui-only` for UI-only changes). `GOOSE_PATH_ROOT=~/.local/share/goose-dev` (set on directory entry by `mise.toml`) so dev builds keep one persistent data dir separate from the installed app's config/sessions.
+- Dev builds rename themselves `goose-dev` (`ui/desktop/src/devAppName.ts`, imported first in `main.ts`; unpackaged only). Electron user data goes to `~/.config/goose-dev` instead of `~/.config/Goose`, which also gives a separate single-instance lock, so dev and installed Goose run side by side.
+- Daily use: my own `.deb`, installed with `dpkg -i` over the official `goose` package. Build: `just release-binary` then `cd ui/desktop && pnpm run make --targets=@electron-forge/maker-deb`. Add a version suffix (e.g. `-jc1`) to tell builds apart.
+- The in-app updater can replace the custom build; don't accept its updates.
+- Dev Electron crashing with "The SUID sandbox helper binary was found, but is not configured correctly": ask me to run `sudo chown root:root ui/node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 ui/node_modules/electron/dist/chrome-sandbox` (from the repo root). Needed again after pnpm reinstalls Electron. A more thorough AppArmor-based fix, for later: https://remiesmith.com/blog/electron-appimage-ubuntu-apparmor
+
+## Preferences
+- Docker where convenient (e.g. building the `.deb`), not for running the desktop GUI.
+
+## Branches
+- `main` mirrors upstream `aaif-goose/goose` main (remote `upstream`); never commit to it.
+- `jc-main` is the long-running fork branch: all my changes live here, rebased onto `upstream/main`. Builds for daily use come from `jc-main`.
