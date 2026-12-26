@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "自動コンパクション閾値を超えています。次のリクエストを送信する前に会話がコンパクションされます。"
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code 互換性"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": ".claude ディレクトリからもスキルとエージェントを読み込みます。新しいセッションに適用されます。"
   }
 }

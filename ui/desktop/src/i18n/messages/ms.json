@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Melebihi ambang pemadatan automatik: perbualan dipadatkan sebelum permintaan seterusnya dihantar."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Keserasian Claude Code"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Turut memuatkan skill dan ejen daripada direktori .claude. Digunakan untuk sesi baharu."
   }
 }

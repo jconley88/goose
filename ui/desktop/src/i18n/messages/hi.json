@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "स्वतः-संकुचन सीमा पार हो गई: अगला अनुरोध भेजने से पहले वार्तालाप को संकुचित किया जाता है।"
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code संगतता"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": ".claude डायरेक्टरी से भी skills और agents लोड करें। नए सत्रों पर लागू होता है।"
   }
 }

@@ -245,6 +245,12 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Response Styles"
   },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Also load skills and agents from .claude directories. Applies to new sessions."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code compatibility"
+  },
   "configSettings.configReset": {
     "defaultMessage": "Configuration Reset"
   },

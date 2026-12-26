@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Otomatik sıkıştırma eşiği aşıldı: bir sonraki istek gönderilmeden önce konuşma sıkıştırılır."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code uyumluluğu"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": ".claude dizinlerinden de beceri ve ajanları yükler. Yeni oturumlar için geçerlidir."
   }
 }

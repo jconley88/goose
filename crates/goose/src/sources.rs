@@ -3,6 +3,7 @@
 //! `<project>/.agents/skills/`). Projects live in `<dataDir>/projects/<slug>.md`.
 
 use crate::config::paths::Paths;
+use crate::config::Config;
 use crate::skills::{
     build_skill_md, discover_skills, infer_skill_name, is_global_skill_dir,
     parse_skill_frontmatter, resolve_discoverable_skill_dir, resolve_skill_dir, skill_base_dir,
@@ -449,7 +450,9 @@ fn is_global_agent_file(path: &Path) -> bool {
     if let Some(home) = dirs::home_dir() {
         global_roots.push(home.join(".agents").join("agents"));
         global_roots.push(home.join(".goose").join("agents"));
-        global_roots.push(home.join(".claude").join("agents"));
+        if Config::global().claude_compat_enabled() {
+            global_roots.push(home.join(".claude").join("agents"));
+        }
     }
     global_roots.push(Paths::config_dir().join("agents"));
 
@@ -480,10 +483,11 @@ fn resolve_agent_file_with_roots(
         .and_then(Path::file_name)
         .and_then(|name| name.to_str());
     let in_agent_dir = parent_name == Some("agents")
-        && matches!(
-            grandparent_name,
-            Some(".goose") | Some(".claude") | Some(".agents")
-        );
+        && match grandparent_name {
+            Some(".goose") | Some(".agents") => true,
+            Some(".claude") => Config::global().claude_compat_enabled(),
+            _ => false,
+        };
     let in_additional_root = additional_roots
         .iter()
         .any(|root| is_under_root(&canonical_file, &root.path));
@@ -503,6 +507,7 @@ fn list_agent_dirs(
     additional_roots: &[SourceRoot],
 ) -> Vec<(SourceRoot, bool)> {
     let mut dirs = Vec::new();
+    let claude_compat = Config::global().claude_compat_enabled();
     {
         let mut push = |path, global| {
             dirs.push((
@@ -516,14 +521,18 @@ fn list_agent_dirs(
         if let Some(working_dir) = working_dir {
             push(working_dir.join(".agents").join("agents"), false);
             push(working_dir.join(".goose").join("agents"), false);
-            push(working_dir.join(".claude").join("agents"), false);
+            if claude_compat {
+                push(working_dir.join(".claude").join("agents"), false);
+            }
         }
 
         push(Paths::agents_dir(), true);
         if let Some(home) = dirs::home_dir() {
             push(home.join(".agents").join("agents"), true);
             push(home.join(".goose").join("agents"), true);
-            push(home.join(".claude").join("agents"), true);
+            if claude_compat {
+                push(home.join(".claude").join("agents"), true);
+            }
         }
         push(Paths::config_dir().join("agents"), true);
     }
@@ -1257,6 +1266,7 @@ mod tests {
     #[test]
     fn project_agent_sources_reject_external_symlinked_roots() {
         use std::os::unix::fs::symlink;
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT_ENABLED", Some("true"))]);
 
         let tmp = TempDir::new().unwrap();
         let project = tmp.path().join("project");
@@ -1288,6 +1298,7 @@ mod tests {
     #[test]
     fn project_agent_sources_reject_external_symlinked_files() {
         use std::os::unix::fs::symlink;
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT_ENABLED", Some("true"))]);
 
         let tmp = TempDir::new().unwrap();
         let project = tmp.path().join("project");
@@ -1410,6 +1421,7 @@ mod tests {
 
     #[test]
     fn project_agent_sources_preserve_directory_precedence() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT_ENABLED", Some("true"))]);
         let tmp = TempDir::new().unwrap();
         let project = tmp.path().join("project");
         for (source_dir, unique_name) in [
@@ -1443,6 +1455,36 @@ mod tests {
             .collect();
         assert_eq!(shared.len(), 1);
         assert_eq!(shared[0].description, "from .agents");
+    }
+
+    #[test]
+    fn claude_sources_are_ignored_without_claude_compat() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT_ENABLED", None::<&str>)]);
+        let tmp = TempDir::new().unwrap();
+        let project = tmp.path();
+        write_agent(
+            &project
+                .join(".claude")
+                .join("agents")
+                .join("claude-agent.md"),
+            "Claude agent",
+            "from .claude",
+        );
+        let skill_dir = project.join(".claude").join("skills").join("claude-skill");
+        std::fs::create_dir_all(&skill_dir).unwrap();
+        std::fs::write(
+            skill_dir.join("SKILL.md"),
+            build_skill_md("claude-skill", "from .claude", "body", &HashMap::new()),
+        )
+        .unwrap();
+
+        let project_dir = Some(project.to_str().unwrap());
+        let agents = list_sources(Some(SourceType::Agent), project_dir, false).unwrap();
+        let skills = list_sources(Some(SourceType::Skill), project_dir, false).unwrap();
+
+        assert!(!agents.iter().any(|source| source.name == "Claude agent"));
+        assert!(!skills.iter().any(|source| source.name == "claude-skill"));
+        assert!(resolve_skill_dir(skill_dir.to_str().unwrap()).is_err());
     }
 
     #[test]
@@ -1659,6 +1701,7 @@ mod tests {
 
     #[test]
     fn export_allows_discovered_read_only_skill() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT_ENABLED", Some("true"))]);
         let tmp = TempDir::new().unwrap();
         let project = tmp.path();
         let claude_skill_dir = project.join(".claude").join("skills").join("portable");
@@ -1693,6 +1736,7 @@ mod tests {
 
     #[test]
     fn update_allows_discovered_read_only_skill() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT_ENABLED", Some("true"))]);
         let tmp = TempDir::new().unwrap();
         let project = tmp.path();
         let claude_skill_dir = project.join(".claude").join("skills").join("portable");

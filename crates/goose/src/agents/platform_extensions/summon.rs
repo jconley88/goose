@@ -276,17 +276,24 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
         )
         .collect();
 
-    let local_agent_dirs: Vec<PathBuf> = vec![
-        working_dir.join(".goose/agents"),
-        working_dir.join(".claude/agents"),
-        working_dir.join(".agents/agents"),
-    ];
+    let claude_compat = Config::global().claude_compat_enabled();
+
+    let local_agent_dirs: Vec<PathBuf> = [
+        Some(working_dir.join(".goose/agents")),
+        claude_compat.then(|| working_dir.join(".claude/agents")),
+        Some(working_dir.join(".agents/agents")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
 
     let global_agent_dirs: Vec<PathBuf> = [
         home.as_ref().map(|h| h.join(".goose/agents")),
         home.as_ref().map(|h| h.join(".agents/agents")),
         Some(config.join("agents")),
-        home.as_ref().map(|h| h.join(".claude/agents")),
+        home.as_ref()
+            .filter(|_| claude_compat)
+            .map(|h| h.join(".claude/agents")),
     ]
     .into_iter()
     .flatten()

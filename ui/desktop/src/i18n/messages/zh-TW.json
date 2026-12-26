@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "已超過自動壓縮閾值：在送出下一個請求之前會先壓縮對話。"
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code 相容性"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "同時從 .claude 目錄載入技能與代理。適用於新工作階段。"
   }
 }

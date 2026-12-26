@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Seuil de compactage automatique dépassé : la conversation est compactée avant l'envoi de la prochaine requête."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Compatibilité Claude Code"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Charge aussi les skills et les agents depuis les répertoires .claude. S'applique aux nouvelles sessions."
   }
 }

@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Превышен порог автокомпактизации: разговор будет сжат перед отправкой следующего запроса."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Совместимость с Claude Code"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Также загружать навыки и агентов из каталогов .claude. Применяется к новым сеансам."
   }
 }

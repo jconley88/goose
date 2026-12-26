@@ -166,7 +166,7 @@ fn is_lexical_project_plugin_path(path: &Path) -> bool {
     })
 }
 
-fn inferred_discoverable_skill_root(path: &Path) -> Option<PathBuf> {
+fn inferred_discoverable_skill_root(path: &Path, claude_compat: bool) -> Option<PathBuf> {
     let canonical_path = canonicalize_or_original(path);
 
     let mut global_roots = Vec::new();
@@ -175,7 +175,9 @@ fn inferred_discoverable_skill_root(path: &Path) -> Option<PathBuf> {
     }
     global_roots.push(Paths::config_dir().join("skills"));
     if let Some(home) = dirs::home_dir() {
-        global_roots.push(home.join(".claude").join("skills"));
+        if claude_compat {
+            global_roots.push(home.join(".claude").join("skills"));
+        }
         global_roots.push(home.join(".config").join("agents").join("skills"));
     }
     global_roots.extend(installed_plugin_skill_dirs());
@@ -191,10 +193,11 @@ fn inferred_discoverable_skill_root(path: &Path) -> Option<PathBuf> {
         let parent = ancestor.parent()?;
         let is_project_skills_root = ancestor.file_name().and_then(|name| name.to_str())
             == Some("skills")
-            && matches!(
-                parent.file_name().and_then(|name| name.to_str()),
-                Some(".goose") | Some(".claude") | Some(".agents")
-            );
+            && match parent.file_name().and_then(|name| name.to_str()) {
+                Some(".goose") | Some(".agents") => true,
+                Some(".claude") => claude_compat,
+                _ => false,
+            };
         is_project_skills_root.then(|| ancestor.to_path_buf())
     })
 }
@@ -222,7 +225,8 @@ fn resolve_discoverable_skill_dir_with_config(
             .any(|root| canonical_dir.starts_with(root));
 
     if configured_project_plugin_path
-        || inferred_discoverable_skill_root(&canonical_dir).is_none()
+        || inferred_discoverable_skill_root(&canonical_dir, config.claude_compat_enabled())
+            .is_none()
         || !canonical_dir.is_dir()
         || !canonical_dir.join("SKILL.md").is_file()
     {
@@ -325,12 +329,17 @@ fn all_skill_dirs_with_config(working_dir: Option<&Path>, config: &Config) -> Ve
     let mut dirs = Vec::new();
     let plugin_dirs = enabled_plugin_skill_dirs_with_config(working_dir, config);
 
+    let claude_compat = config.claude_compat_enabled();
+
     if let Some(wd) = working_dir {
-        for path in [
+        let mut project_paths = vec![
             wd.join(".agents").join("skills"),
             wd.join(".goose").join("skills"),
-            wd.join(".claude").join("skills"),
-        ] {
+        ];
+        if claude_compat {
+            project_paths.push(wd.join(".claude").join("skills"));
+        }
+        for path in project_paths {
             dirs.push(SkillDirectory {
                 path,
                 is_global: false,
@@ -367,10 +376,12 @@ fn all_skill_dirs_with_config(working_dir: Option<&Path>, config: &Config) -> Ve
         preserve_path: false,
     });
     if let Some(h) = home.as_ref() {
-        for path in [
-            h.join(".claude").join("skills"),
-            h.join(".config").join("agents").join("skills"),
-        ] {
+        let mut global_paths = Vec::new();
+        if claude_compat {
+            global_paths.push(h.join(".claude").join("skills"));
+        }
+        global_paths.push(h.join(".config").join("agents").join("skills"));
+        for path in global_paths {
             dirs.push(SkillDirectory {
                 path,
                 is_global: true,

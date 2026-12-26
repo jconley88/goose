@@ -4777,5 +4777,11 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Melewati ambang pemadatan otomatis: percakapan dipadatkan sebelum permintaan berikutnya dikirim."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Kompatibilitas Claude Code"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Juga memuat skill dan agen dari direktori .claude. Berlaku untuk sesi baru."
   }
 }
