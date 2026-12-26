@@ -12,7 +12,7 @@ The toolchain and deps are installed and the app has been built.
 - Dev Electron crashing with "The SUID sandbox helper binary was found, but is not configured correctly": ask me to run `sudo chown root:root ui/node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 ui/node_modules/electron/dist/chrome-sandbox` (from the repo root). Needed again after pnpm reinstalls Electron. A more thorough AppArmor-based fix, for later: https://remiesmith.com/blog/electron-appimage-ubuntu-apparmor
 
 ## Preferences
-- Docker where convenient (e.g. building the `.deb`), not for running the desktop GUI.
+- Docker where convenient, not for running the desktop GUI.
 
 ## Branches
 - `main` mirrors upstream `aaif-goose/goose` main (remote `upstream`); never commit to it.
@@ -20,6 +20,7 @@ The toolchain and deps are installed and the app has been built.
 
 ## Worktrees
 - Work in the main checkout when possible; avoid worktrees.
+- Put worktrees under `.worktrees/` in the main checkout (ignored through `.git/info/exclude`). The build worktree is `.worktrees/jc-build`.
 - When a worktree is needed, make it persistent and reuse it for later work rather than creating one per feature. Each worktree has its own `target/`, so a new one starts with a cold Rust build.
 - Right after creating one, seed its build: copy the main checkout's `target/` into it with `cp -a` (never hardlink; cargo rewrites files in place) and/or kick off a cold `cargo build` straight away.
 

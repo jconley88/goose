@@ -3,7 +3,7 @@
 # where the desktop app's updater picks it up. See jon.conley/deb-build-and-install.md.
 #
 # Env overrides:
-#   GOOSE_BUILD_WORKTREE  build worktree (default: <repo>/../goose-jc-build)
+#   GOOSE_BUILD_WORKTREE  build worktree (default: <repo>/.worktrees/jc-build)
 #   GOOSE_FORK_BUILDS     publish folder (default: ~/.local/share/goose-fork-builds)
 #   GOOSE_BUILD_FORCE=1   rebuild even if jc-main's tip already has a jc-build tag
 set -euo pipefail
@@ -14,7 +14,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 BRANCH=jc-main
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 MAIN=$(cd "$(git -C "$SCRIPT_DIR" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
-WT=${GOOSE_BUILD_WORKTREE:-$(dirname "$MAIN")/goose-jc-build}
+WT=${GOOSE_BUILD_WORKTREE:-$MAIN/.worktrees/jc-build}
 OUT=${GOOSE_FORK_BUILDS:-$HOME/.local/share/goose-fork-builds}
 
 mkdir -p "$OUT/logs"
