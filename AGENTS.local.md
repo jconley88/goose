@@ -16,3 +16,13 @@ Personal fork for my own use (`origin` = jconley88/goose). Changes are local, so
 ## Branches
 - `main` mirrors upstream `aaif-goose/goose` main (remote `upstream`); never commit to it.
 - `jc-main` is the long-running fork branch: all my changes live here, rebased onto `upstream/main`. Builds for daily use come from `jc-main`.
+
+## Worktrees
+- Work in the main checkout when possible; avoid worktrees.
+- When a worktree is needed, make it persistent and reuse it for later work rather than creating one per feature. Each worktree has its own `target/`, so a new one starts with a cold Rust build.
+- Right after creating one, seed its build: copy the main checkout's `target/` into it with `cp -a` (never hardlink; cargo rewrites files in place) and/or kick off a cold `cargo build` straight away.
+
+## Claude Code
+- The toolchain and deps are installed and the app has been built. The Bash sandbox hides most of `/home/jonathan` outside the repo (`~/.cache/hermit`, `~/.rustup`, `~/.local/share/mise`), so in the sandbox they look missing and `bin/cargo` tries to re-bootstrap Hermit from github.com. Run `cargo` (fmt, build, test, clippy), `pnpm` and `just` with the sandbox disabled. A "missing" toolchain in the sandbox is not evidence that it's missing.
+- JS deps are installed at the pnpm workspace level: `ui/node_modules` (and `ui/node_modules/.bin`), not `ui/desktop/node_modules`.
+- `ls` prints a long listing (permissions, size, date), not bare names, so `ls | grep '^name$'` never matches. Use `test -e` or `ls -d <path>`.

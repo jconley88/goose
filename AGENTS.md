@@ -1,5 +1,7 @@
 # AGENTS Instructions
 
+Read [AGENTS.local.md](AGENTS.local.md) as well: it holds the notes for this local fork, and they take precedence over this file.
+
 goose is an AI agent framework in Rust with CLI and Electron desktop interfaces.
 
 ## Contribution Workflow
