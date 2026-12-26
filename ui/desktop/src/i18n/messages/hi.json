@@ -4782,6 +4782,57 @@
     "defaultMessage": "Claude Code संगतता"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": ".claude डायरेक्टरी से भी skills और agents लोड करें। नए सत्रों पर लागू होता है।"
+    "defaultMessage": ".claude फ़ोल्डर से goose कौन-से स्किल और एजेंट लोड करे। नए सत्रों पर लागू होता है।"
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "एजेंट"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "~/.claude और इस प्रोजेक्ट के .claude फ़ोल्डर में मिले। goose में केवल चुने गए आइटम लोड होते हैं।"
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": ".claude फ़ोल्डर में कुछ नहीं मिला।"
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "होम + प्रोजेक्ट"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "होम"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "प्रोजेक्ट"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "सहेजें"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "सभी चुनें"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "कोई नहीं चुनें"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{total} में से {selected} चुने गए"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "स्किल"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Claude Code स्किल और एजेंट चुनें"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "सभी"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "चुनें… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "कोई नहीं"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "चुने गए"
   }
 }

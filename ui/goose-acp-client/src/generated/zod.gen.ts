@@ -1760,6 +1760,33 @@ export const zListSourcesResponse_unstable = z.object({
 });
 
 /**
+ * List skills and agents found in `.claude` directories under the project and
+ * home directory, whether or not Claude Code compatibility loads them.
+ */
+export const zListClaudeCandidatesRequest_unstable = z.object({
+    projectDir: z.string().nullish()
+});
+
+export const zClaudeCandidateKind = z.enum(['skill', 'agent']);
+
+export const zClaudeCandidateLocation = z.enum([
+    'home',
+    'project',
+    'both'
+]);
+
+export const zClaudeCandidate = z.object({
+    kind: zClaudeCandidateKind,
+    name: z.string(),
+    description: z.string(),
+    location: zClaudeCandidateLocation
+});
+
+export const zListClaudeCandidatesResponse_unstable = z.object({
+    candidates: z.array(zClaudeCandidate)
+});
+
+/**
  * List user-facing agent mention targets for `@` autocomplete.
  */
 export const zListAgentMentionsRequest_unstable = z.object({
@@ -2447,6 +2474,7 @@ export const zExtRequest = z.object({
             zUnarchiveSessionRequest_unstable,
             zCreateSourceRequest_unstable,
             zListSourcesRequest_unstable,
+            zListClaudeCandidatesRequest_unstable,
             zListAgentMentionsRequest_unstable,
             zListSlashCommandsRequest_unstable,
             zUpdateSourceRequest_unstable,
@@ -2541,6 +2569,7 @@ export const zExtResponse = z.union([
                 zGetSessionInfoResponse_unstable,
                 zCreateSourceResponse_unstable,
                 zListSourcesResponse_unstable,
+                zListClaudeCandidatesResponse_unstable,
                 zListAgentMentionsResponse_unstable,
                 zListSlashCommandsResponse_unstable,
                 zUpdateSourceResponse_unstable,

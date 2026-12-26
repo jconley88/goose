@@ -4782,6 +4782,57 @@
     "defaultMessage": "Claude Code 兼容性"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": "同时从 .claude 目录加载技能和代理。适用于新会话。"
+    "defaultMessage": "goose 从 .claude 文件夹加载哪些技能和代理。适用于新会话。"
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "代理"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "取消"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "在 ~/.claude 和此项目的 .claude 文件夹中找到。只有勾选的项目会在 goose 中加载。"
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": ".claude 文件夹中没有找到任何内容。"
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "主目录 + 项目"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "主目录"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "项目"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "保存"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "全选"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "全不选"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "已选 {selected}/{total}"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "技能"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "选择 Claude Code 技能和代理"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "全部"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "选择… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "无"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "已选"
   }
 }

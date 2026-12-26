@@ -4782,6 +4782,57 @@
     "defaultMessage": "Keserasian Claude Code"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": "Turut memuatkan skill dan ejen daripada direktori .claude. Digunakan untuk sesi baharu."
+    "defaultMessage": "Skill dan ejen daripada folder .claude yang dimuatkan oleh goose. Digunakan untuk sesi baharu."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Ejen"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Batal"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Ditemui dalam ~/.claude dan folder .claude projek ini. Hanya item yang ditanda dimuatkan dalam goose."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "Tiada apa-apa ditemui dalam folder .claude."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Laman utama + projek"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Laman utama"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Projek"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Simpan"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Pilih semua"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Kosongkan pilihan"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{selected} daripada {total} dipilih"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Skill"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Pilih skill dan ejen Claude Code"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Semua"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Pilih… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Tiada"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Dipilih"
   }
 }

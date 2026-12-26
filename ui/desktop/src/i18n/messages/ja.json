@@ -4782,6 +4782,57 @@
     "defaultMessage": "Claude Code 互換性"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": ".claude ディレクトリからもスキルとエージェントを読み込みます。新しいセッションに適用されます。"
+    "defaultMessage": ".claude フォルダーのどのスキルとエージェントを goose が読み込むか。新しいセッションに適用されます。"
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "エージェント"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "キャンセル"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "~/.claude とこのプロジェクトの .claude フォルダーで見つかった項目です。チェックした項目だけが goose に読み込まれます。"
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": ".claude フォルダーに何も見つかりませんでした。"
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "ホーム + プロジェクト"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "ホーム"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "プロジェクト"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "保存"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "すべて選択"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "選択を解除"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{total} 件中 {selected} 件を選択"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "スキル"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Claude Code のスキルとエージェントを選択"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "すべて"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "選択… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "なし"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "選択したもの"
   }
 }

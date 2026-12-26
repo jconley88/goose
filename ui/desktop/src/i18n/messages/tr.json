@@ -4782,6 +4782,57 @@
     "defaultMessage": "Claude Code uyumluluğu"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": ".claude dizinlerinden de beceri ve ajanları yükler. Yeni oturumlar için geçerlidir."
+    "defaultMessage": "goose'un .claude klasörlerinden hangi beceri ve ajanları yükleyeceği. Yeni oturumlar için geçerlidir."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Ajanlar"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "~/.claude ve bu projenin .claude klasöründe bulundu. goose'a yalnızca işaretli öğeler yüklenir."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": ".claude klasörlerinde hiçbir şey bulunamadı."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Ana dizin + proje"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Ana dizin"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Proje"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Kaydet"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Tümünü seç"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Seçimi temizle"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{total} öğeden {selected} tanesi seçildi"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Beceriler"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Claude Code becerilerini ve ajanlarını seç"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Tümü"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Seç… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Hiçbiri"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Seçilenler"
   }
 }

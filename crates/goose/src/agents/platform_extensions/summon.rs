@@ -2,6 +2,7 @@ use crate::agents::extension::PlatformExtensionContext;
 use crate::agents::platform_extensions::PlatformExtension;
 use crate::agents::state_machine::DELEGATED_META_KEY;
 use crate::agents::tool_execution::ToolCallContext;
+use crate::config::claude_compat::{claude_dir, is_claude_dir, ClaudeCompat, ClaudeCompatKind};
 use crate::config::paths::Paths;
 use crate::config::{resolve_extensions_for_new_session, Config, GooseMode};
 use crate::conversation::message::Message;
@@ -211,7 +212,9 @@ fn scan_agents_from_dir(
     dir: &Path,
     sources: &mut Vec<SourceEntry>,
     seen: &mut std::collections::HashSet<String>,
+    claude_compat: &ClaudeCompat,
 ) {
+    let claude_dir = is_claude_dir(dir, ClaudeCompatKind::Agent);
     let Ok(source_dir) = dir.canonicalize() else {
         return;
     };
@@ -238,6 +241,9 @@ fn scan_agents_from_dir(
         };
 
         if let Some(source) = parse_agent_content(&content, &path) {
+            if claude_dir && !claude_compat.allows(ClaudeCompatKind::Agent, &source.name) {
+                continue;
+            }
             if !seen.contains(&source.name) {
                 seen.insert(source.name.clone());
                 sources.push(source);
@@ -276,24 +282,20 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
         )
         .collect();
 
-    let claude_compat = Config::global().claude_compat_enabled();
+    let claude_compat = Config::global().claude_compat();
 
-    let local_agent_dirs: Vec<PathBuf> = [
-        Some(working_dir.join(".goose/agents")),
-        claude_compat.then(|| working_dir.join(".claude/agents")),
-        Some(working_dir.join(".agents/agents")),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
+    let local_agent_dirs: Vec<PathBuf> = vec![
+        working_dir.join(".goose/agents"),
+        claude_dir(working_dir, ClaudeCompatKind::Agent),
+        working_dir.join(".agents/agents"),
+    ];
 
     let global_agent_dirs: Vec<PathBuf> = [
         home.as_ref().map(|h| h.join(".goose/agents")),
         home.as_ref().map(|h| h.join(".agents/agents")),
         Some(config.join("agents")),
         home.as_ref()
-            .filter(|_| claude_compat)
-            .map(|h| h.join(".claude/agents")),
+            .map(|h| claude_dir(h, ClaudeCompatKind::Agent)),
     ]
     .into_iter()
     .flatten()
@@ -312,7 +314,7 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
     }
 
     for dir in local_agent_dirs {
-        scan_agents_from_dir(&dir, &mut sources, &mut seen);
+        scan_agents_from_dir(&dir, &mut sources, &mut seen, &claude_compat);
     }
 
     for dir in global_recipe_dirs {
@@ -320,7 +322,7 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
     }
 
     for dir in global_agent_dirs {
-        scan_agents_from_dir(&dir, &mut sources, &mut seen);
+        scan_agents_from_dir(&dir, &mut sources, &mut seen, &claude_compat);
     }
 
     sources
@@ -2173,7 +2175,12 @@ You review code."#;
 
         let mut sources = Vec::new();
         let mut seen = HashSet::new();
-        scan_agents_from_dir(&agents_dir, &mut sources, &mut seen);
+        scan_agents_from_dir(
+            &agents_dir,
+            &mut sources,
+            &mut seen,
+            &ClaudeCompat::default(),
+        );
 
         assert_eq!(sources.len(), 1);
         assert_eq!(sources[0].name, "reviewer");
@@ -2197,7 +2204,12 @@ You review code."#;
 
         let mut sources = Vec::new();
         let mut seen = HashSet::new();
-        scan_agents_from_dir(temp_dir.path(), &mut sources, &mut seen);
+        scan_agents_from_dir(
+            temp_dir.path(),
+            &mut sources,
+            &mut seen,
+            &ClaudeCompat::default(),
+        );
 
         assert!(sources.is_empty());
     }

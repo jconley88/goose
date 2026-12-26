@@ -1,4 +1,4 @@
-import type { SourceEntry, SourceType } from '@aaif/goose-acp-client';
+import type { ClaudeCandidate, SourceEntry, SourceType } from '@aaif/goose-acp-client';
 import { getAcpClient } from './acpConnection';
 
 const SKILL_SOURCE_TYPES: SourceType[] = ['skill', 'builtinSkill'];
@@ -40,4 +40,10 @@ async function loadSkillSources(projectDir: string): Promise<SourceEntry[]> {
         a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) ||
         a.path.localeCompare(b.path)
     );
+}
+
+export async function listClaudeCandidates(projectDir: string): Promise<ClaudeCandidate[]> {
+  const client = await getAcpClient();
+  const response = await client.goose.sourcesClaudeCandidates_unstable({ projectDir });
+  return response.candidates;
 }

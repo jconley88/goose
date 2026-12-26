@@ -246,7 +246,7 @@
     "defaultMessage": "Antwoordstijlen"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": "Laadt ook skills en agents uit .claude-mappen. Geldt voor nieuwe sessies."
+    "defaultMessage": "Welke skills en agents uit .claude-mappen goose laadt. Geldt voor nieuwe sessies."
   },
   "claudeCompatToggle.title": {
     "defaultMessage": "Compatibiliteit met Claude Code"
@@ -4783,5 +4783,56 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Afbeelding uit het bericht halen"
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Agents"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Annuleren"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Gevonden in ~/.claude en de .claude-map van dit project. Alleen aangevinkte items worden in goose geladen."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "Niets gevonden in .claude-mappen."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Home + project"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Home"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Project"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Opslaan"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Alles selecteren"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Niets selecteren"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{selected} van {total} geselecteerd"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Skills"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Claude Code-skills en -agents kiezen"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Alle"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Kiezen… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Geen"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Geselecteerd"
   }
 }

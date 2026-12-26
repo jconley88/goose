@@ -1404,12 +1404,6 @@ impl Config {
         }
     }
 
-    /// Whether goose also discovers skills and agents from `.claude` directories.
-    pub fn claude_compat_enabled(&self) -> bool {
-        self.get_param::<bool>("GOOSE_CLAUDE_COMPAT_ENABLED")
-            .unwrap_or(false)
-    }
-
     pub fn get_goose_thinking_effort(&self) -> Option<ThinkingEffort> {
         self.get_param::<String>("GOOSE_THINKING_EFFORT")
             .ok()

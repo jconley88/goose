@@ -5360,6 +5360,74 @@
       "x-side": "agent",
       "x-method": "_goose/unstable/sources/list"
     },
+    "ListClaudeCandidatesRequest_unstable": {
+      "type": "object",
+      "properties": {
+        "projectDir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "List skills and agents found in `.claude` directories under the project and\nhome directory, whether or not Claude Code compatibility loads them.",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/sources/claude-candidates"
+    },
+    "ListClaudeCandidatesResponse_unstable": {
+      "type": "object",
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClaudeCandidate"
+          }
+        }
+      },
+      "required": [
+        "candidates"
+      ],
+      "x-side": "agent",
+      "x-method": "_goose/unstable/sources/claude-candidates"
+    },
+    "ClaudeCandidate": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ClaudeCandidateKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/ClaudeCandidateLocation"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "description",
+        "location"
+      ]
+    },
+    "ClaudeCandidateKind": {
+      "type": "string",
+      "enum": [
+        "skill",
+        "agent"
+      ]
+    },
+    "ClaudeCandidateLocation": {
+      "type": "string",
+      "enum": [
+        "home",
+        "project",
+        "both"
+      ]
+    },
     "ListAgentMentionsRequest_unstable": {
       "type": "object",
       "properties": {
@@ -8010,6 +8078,15 @@
                 {
                   "allOf": [
                     {
+                      "$ref": "#/$defs/ListClaudeCandidatesRequest_unstable"
+                    }
+                  ],
+                  "description": "Params for _goose/unstable/sources/claude-candidates",
+                  "title": "ListClaudeCandidatesRequest_unstable"
+                },
+                {
+                  "allOf": [
+                    {
                       "$ref": "#/$defs/ListAgentMentionsRequest_unstable"
                     }
                   ],
@@ -8732,6 +8809,14 @@
                         }
                       ],
                       "title": "ListSourcesResponse_unstable"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/ListClaudeCandidatesResponse_unstable"
+                        }
+                      ],
+                      "title": "ListClaudeCandidatesResponse_unstable"
                     },
                     {
                       "allOf": [

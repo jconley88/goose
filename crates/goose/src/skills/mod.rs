@@ -9,6 +9,9 @@ pub(crate) use supporting_files::{
     create_source_file, load_supporting_file, read_source_file, write_source_file,
 };
 
+use crate::config::claude_compat::{
+    claude_dir, claude_dirs, is_claude_dir, ClaudeCompat, ClaudeCompatKind,
+};
 use crate::config::{paths::Paths, Config};
 use crate::plugins::discovery::PluginScope;
 use crate::plugins::{
@@ -166,6 +169,10 @@ fn is_lexical_project_plugin_path(path: &Path) -> bool {
     })
 }
 
+fn is_claude_skills_root(path: &Path) -> bool {
+    is_claude_dir(path, ClaudeCompatKind::Skill)
+}
+
 fn inferred_discoverable_skill_root(path: &Path, claude_compat: bool) -> Option<PathBuf> {
     let canonical_path = canonicalize_or_original(path);
 
@@ -176,7 +183,7 @@ fn inferred_discoverable_skill_root(path: &Path, claude_compat: bool) -> Option<
     global_roots.push(Paths::config_dir().join("skills"));
     if let Some(home) = dirs::home_dir() {
         if claude_compat {
-            global_roots.push(home.join(".claude").join("skills"));
+            global_roots.push(claude_dir(&home, ClaudeCompatKind::Skill));
         }
         global_roots.push(home.join(".config").join("agents").join("skills"));
     }
@@ -224,9 +231,16 @@ fn resolve_discoverable_skill_dir_with_config(
             .map(|root| canonicalize_or_original(&root))
             .any(|root| canonical_dir.starts_with(root));
 
+    let claude_compat = config.claude_compat();
+    let root = inferred_discoverable_skill_root(&canonical_dir, claude_compat.scans_claude_dirs());
+    let unselected_claude_skill = root.as_deref().is_some_and(|root| {
+        is_claude_skills_root(root)
+            && !claude_compat.allows(ClaudeCompatKind::Skill, &infer_skill_name(&canonical_dir))
+    });
+
     if configured_project_plugin_path
-        || inferred_discoverable_skill_root(&canonical_dir, config.claude_compat_enabled())
-            .is_none()
+        || root.is_none()
+        || unselected_claude_skill
         || !canonical_dir.is_dir()
         || !canonical_dir.join("SKILL.md").is_file()
     {
@@ -325,11 +339,22 @@ struct SkillDirectory {
     preserve_path: bool,
 }
 
+impl SkillDirectory {
+    fn root(&self) -> SkillRoot {
+        SkillRoot {
+            path: self.path.clone(),
+            global: self.is_global,
+            writable: self.writable,
+            preserve_path: self.preserve_path,
+        }
+    }
+}
+
 fn all_skill_dirs_with_config(working_dir: Option<&Path>, config: &Config) -> Vec<SkillDirectory> {
     let mut dirs = Vec::new();
     let plugin_dirs = enabled_plugin_skill_dirs_with_config(working_dir, config);
 
-    let claude_compat = config.claude_compat_enabled();
+    let claude_compat = config.claude_compat().scans_claude_dirs();
 
     if let Some(wd) = working_dir {
         let mut project_paths = vec![
@@ -337,7 +362,7 @@ fn all_skill_dirs_with_config(working_dir: Option<&Path>, config: &Config) -> Ve
             wd.join(".goose").join("skills"),
         ];
         if claude_compat {
-            project_paths.push(wd.join(".claude").join("skills"));
+            project_paths.push(claude_dir(wd, ClaudeCompatKind::Skill));
         }
         for path in project_paths {
             dirs.push(SkillDirectory {
@@ -378,7 +403,7 @@ fn all_skill_dirs_with_config(working_dir: Option<&Path>, config: &Config) -> Ve
     if let Some(h) = home.as_ref() {
         let mut global_paths = Vec::new();
         if claude_compat {
-            global_paths.push(h.join(".claude").join("skills"));
+            global_paths.push(claude_dir(h, ClaudeCompatKind::Skill));
         }
         global_paths.push(h.join(".config").join("agents").join("skills"));
         for path in global_paths {
@@ -458,15 +483,9 @@ pub fn discover_skills(working_dir: Option<&Path>) -> Vec<SourceEntry> {
 }
 
 fn discover_skills_with_config(working_dir: Option<&Path>, config: &Config) -> Vec<SourceEntry> {
-    let roots = all_skill_dirs_with_config(working_dir, config)
-        .into_iter()
-        .map(|dir| SkillRoot {
-            path: dir.path,
-            global: dir.is_global,
-            writable: dir.writable,
-            preserve_path: dir.preserve_path,
-        });
-    let mut sources = oi_kit_agent::skills::discover_skills(roots);
+    let dirs = all_skill_dirs_with_config(working_dir, config);
+    let mut sources = oi_kit_agent::skills::discover_skills(dirs.iter().map(SkillDirectory::root));
+    filter_claude_skills(&mut sources, &dirs, &config.claude_compat());
     let mut seen: HashSet<_> = sources.iter().map(|source| source.name.clone()).collect();
 
     for content in builtin::get_all() {
@@ -484,6 +503,62 @@ fn discover_skills_with_config(working_dir: Option<&Path>, config: &Config) -> V
     }
 
     sources
+}
+
+/// Drops unselected skills found under `.claude/skills`. A dropped skill may
+/// have shadowed a same-named skill elsewhere, so those are discovered again
+/// without the `.claude` roots.
+fn filter_claude_skills(
+    sources: &mut Vec<SourceEntry>,
+    dirs: &[SkillDirectory],
+    compat: &ClaudeCompat,
+) {
+    let claude_roots: Vec<PathBuf> = dirs
+        .iter()
+        .filter(|dir| is_claude_skills_root(&dir.path))
+        .map(|dir| canonicalize_or_original(&dir.path))
+        .collect();
+    let is_unselected_claude_skill = |skill: &SourceEntry| {
+        let path = canonicalize_or_original(Path::new(&skill.path));
+        claude_roots.iter().any(|root| path.starts_with(root))
+            && !compat.allows(ClaudeCompatKind::Skill, &skill.name)
+    };
+
+    let before = sources.len();
+    sources.retain(|skill| !is_unselected_claude_skill(skill));
+    if sources.len() == before {
+        return;
+    }
+
+    let mut seen: HashSet<_> = sources.iter().map(|skill| skill.name.clone()).collect();
+    let fallback_roots = dirs
+        .iter()
+        .filter(|dir| !is_claude_skills_root(&dir.path))
+        .map(SkillDirectory::root);
+    for skill in oi_kit_agent::skills::discover_skills(fallback_roots) {
+        if seen.insert(skill.name.clone()) {
+            sources.push(skill);
+        }
+    }
+}
+
+/// Skills found in `.claude/skills` under the project and home directory,
+/// whether or not they are selected, paired with whether each was found in
+/// the project (`false`) or home directory (`true`).
+pub(crate) fn claude_skill_candidates(working_dir: Option<&Path>) -> Vec<(SourceEntry, bool)> {
+    claude_dirs(working_dir, ClaudeCompatKind::Skill)
+        .into_iter()
+        .flat_map(|(path, global)| {
+            oi_kit_agent::skills::discover_skills([SkillRoot {
+                path,
+                global,
+                writable: false,
+                preserve_path: false,
+            }])
+            .into_iter()
+            .map(move |skill| (skill, global))
+        })
+        .collect()
 }
 
 pub fn list_installed_skills(working_dir: Option<&Path>) -> Vec<SourceEntry> {

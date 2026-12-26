@@ -4782,6 +4782,57 @@
     "defaultMessage": "Tương thích Claude Code"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": "Tải thêm kỹ năng và tác tử từ các thư mục .claude. Áp dụng cho phiên mới."
+    "defaultMessage": "Các kỹ năng và tác tử từ thư mục .claude mà goose tải. Áp dụng cho phiên mới."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Tác tử"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Hủy"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Tìm thấy trong ~/.claude và thư mục .claude của dự án này. Chỉ các mục được đánh dấu mới được tải trong goose."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "Không tìm thấy gì trong các thư mục .claude."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Thư mục chính + dự án"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Thư mục chính"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Dự án"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Lưu"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Chọn tất cả"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Bỏ chọn tất cả"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "Đã chọn {selected}/{total}"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Kỹ năng"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Chọn kỹ năng và tác tử Claude Code"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Tất cả"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Chọn… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Không"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Đã chọn"
   }
 }

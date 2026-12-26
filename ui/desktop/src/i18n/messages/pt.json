@@ -4782,6 +4782,57 @@
     "defaultMessage": "Compatibilidade com o Claude Code"
   },
   "claudeCompatToggle.description": {
-    "defaultMessage": "Também carrega skills e agentes de diretórios .claude. Aplica-se a novas sessões."
+    "defaultMessage": "Quais skills e agentes das pastas .claude o goose carrega. Aplica-se a novas sessões."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Agentes"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Cancelar"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Encontrados em ~/.claude e na pasta .claude deste projeto. Apenas os itens marcados são carregados no goose."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "Nada encontrado nas pastas .claude."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Início + projeto"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Início"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Projeto"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Salvar"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Selecionar tudo"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Limpar seleção"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{selected} de {total} selecionados"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Skills"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Escolher skills e agentes do Claude Code"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Todos"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Escolher… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Nenhum"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Selecionados"
   }
 }
