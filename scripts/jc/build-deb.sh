@@ -6,6 +6,7 @@
 #   GOOSE_BUILD_WORKTREE  build worktree (default: <repo>/.worktrees/jc-build)
 #   GOOSE_FORK_BUILDS     publish folder (default: ~/.local/share/goose-fork-builds)
 #   GOOSE_BUILD_FORCE=1   rebuild even if jc-main's tip already has a jc-build tag
+#   GOOSE_BUILDS_KEEP     how many of the newest .debs to keep (default 3; the installed one is always kept)
 set -euo pipefail
 
 # Hooks run with GIT_DIR and friends set; they would point git -C at the wrong repo.
@@ -25,6 +26,17 @@ if ! flock -n 9; then
   echo "A build is already running; it will rebuild once it finishes."
   exit 0
 fi
+
+# Moves to the desktop trash rather than deleting, so a pruned build can still be recovered.
+prune_old_builds() {
+  local keep=${GOOSE_BUILDS_KEEP:-3} installed f
+  installed=$(dpkg-query -W -f='${Version}' goose 2>/dev/null || true)
+  command ls -t "$OUT"/goose_*.deb | tail -n +$((keep + 1)) | while read -r f; do
+    [ "$(basename "$f")" = "goose_${installed}_amd64.deb" ] && continue
+    echo "Moving old build to trash: $(basename "$f")"
+    gio trash "$f"
+  done
+}
 
 notify() {
   command -v notify-send >/dev/null && notify-send "Goose fork build" "$1" || true
@@ -64,7 +76,7 @@ build_once() {
     pnpm run make --platform=linux --arch=x64 --targets=@electron-forge/maker-deb
   )
 
-  deb=$(ls -t "$WT"/ui/desktop/out/make/deb/x64/*.deb | head -1)
+  deb=$(command ls -t "$WT"/ui/desktop/out/make/deb/x64/*.deb | head -1)
   deb_version=$(dpkg-deb -f "$deb" Version)
   case "$deb_version" in
     *"$stamp"*) ;;
@@ -90,6 +102,7 @@ EOF
 
   git -C "$MAIN" tag "jc-build/$stamp" "$sha"
   echo "Published $OUT/$file"
+  prune_old_builds
   notify "Built $version"
 }
 
