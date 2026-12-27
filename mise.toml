@@ -1,0 +1,3 @@
+[env]
+GOOSE_PATH_ROOT = "{{env.HOME}}/.local/share/goose-dev"
+_.path = ["{{config_root}}/bin"]
