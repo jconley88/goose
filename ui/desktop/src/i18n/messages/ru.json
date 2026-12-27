@@ -4777,5 +4777,62 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Превышен порог автокомпактизации: разговор будет сжат перед отправкой следующего запроса."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Совместимость с Claude Code"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Какие навыки и агенты из папок .claude загружает goose. Применяется к новым сеансам."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Агенты"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Найдено в ~/.claude и в папке .claude этого проекта. В goose загружаются только отмеченные элементы."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "В папках .claude ничего не найдено."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Домашняя + проект"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Домашняя"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Проект"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Сохранить"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Выбрать все"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Снять выбор"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "Выбрано {selected} из {total}"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Навыки"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Выбор навыков и агентов Claude Code"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Все"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Выбрать… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Нет"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Выбранные"
   }
 }

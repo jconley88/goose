@@ -436,6 +436,11 @@
       "responseType": "ListSourcesResponse_unstable"
     },
     {
+      "method": "_goose/unstable/sources/claude-candidates",
+      "requestType": "ListClaudeCandidatesRequest_unstable",
+      "responseType": "ListClaudeCandidatesResponse_unstable"
+    },
+    {
       "method": "_goose/unstable/agent-mentions/list",
       "requestType": "ListAgentMentionsRequest_unstable",
       "responseType": "ListAgentMentionsResponse_unstable"

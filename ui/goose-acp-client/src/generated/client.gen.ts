@@ -85,6 +85,8 @@ import type {
   KillRunningJobResponse_unstable,
   ListAgentMentionsRequest_unstable,
   ListAgentMentionsResponse_unstable,
+  ListClaudeCandidatesRequest_unstable,
+  ListClaudeCandidatesResponse_unstable,
   ListPromptsRequest_unstable,
   ListPromptsResponse_unstable,
   ListProvidersRequest_unstable,
@@ -226,6 +228,7 @@ import {
   zInspectRunningJobResponse_unstable,
   zKillRunningJobResponse_unstable,
   zListAgentMentionsResponse_unstable,
+  zListClaudeCandidatesResponse_unstable,
   zListPromptsResponse_unstable,
   zListProvidersResponse_unstable,
   zListRecipesResponse_unstable,
@@ -1149,6 +1152,18 @@ export class GooseExtClient {
     return zListSourcesResponse_unstable.parse(
       raw,
     ) as ListSourcesResponse_unstable;
+  }
+
+  async sourcesClaudeCandidates_unstable(
+    params: ListClaudeCandidatesRequest_unstable,
+  ): Promise<ListClaudeCandidatesResponse_unstable> {
+    const raw = await this.conn.request(
+      "_goose/unstable/sources/claude-candidates",
+      params,
+    );
+    return zListClaudeCandidatesResponse_unstable.parse(
+      raw,
+    ) as ListClaudeCandidatesResponse_unstable;
   }
 
   async agentMentionsList_unstable(

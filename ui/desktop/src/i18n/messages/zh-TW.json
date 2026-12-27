@@ -4777,5 +4777,62 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "已超過自動壓縮閾值：在送出下一個請求之前會先壓縮對話。"
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code 相容性"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "goose 從 .claude 資料夾載入哪些技能與代理。適用於新工作階段。"
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "代理"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "取消"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "在 ~/.claude 與此專案的 .claude 資料夾中找到。只有勾選的項目會在 goose 中載入。"
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": ".claude 資料夾中沒有找到任何內容。"
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "主目錄 + 專案"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "主目錄"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "專案"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "儲存"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "全選"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "全不選"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "已選 {selected}/{total}"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "技能"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "選擇 Claude Code 技能與代理"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "全部"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "選擇… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "無"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "已選"
   }
 }

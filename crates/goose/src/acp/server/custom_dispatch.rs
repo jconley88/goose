@@ -726,6 +726,14 @@ impl AcpConnection {
         self.on_list_sources(req).await
     }
 
+    #[custom_method(ListClaudeCandidatesRequest)]
+    async fn dispatch_list_claude_candidates(
+        &self,
+        req: ListClaudeCandidatesRequest,
+    ) -> Result<ListClaudeCandidatesResponse, agent_client_protocol::Error> {
+        self.on_list_claude_candidates(req).await
+    }
+
     #[custom_method(ListAgentMentionsRequest)]
     async fn dispatch_list_agent_mentions(
         &self,

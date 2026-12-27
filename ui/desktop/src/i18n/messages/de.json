@@ -4777,5 +4777,62 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Auto-Verdichtungsschwelle überschritten: Das Gespräch wird verdichtet, bevor die nächste Anfrage gesendet wird."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude-Code-Kompatibilität"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Welche Skills und Agents aus .claude-Ordnern goose lädt. Gilt für neue Sitzungen."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Agents"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Abbrechen"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Gefunden in ~/.claude und im .claude-Ordner dieses Projekts. Nur markierte Einträge werden in goose geladen."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "In .claude-Ordnern wurde nichts gefunden."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Home + Projekt"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Home"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Projekt"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Speichern"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Alle auswählen"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Keine auswählen"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{selected} von {total} ausgewählt"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Skills"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Claude-Code-Skills und -Agents auswählen"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Alle"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Auswählen… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Keine"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Ausgewählte"
   }
 }

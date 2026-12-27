@@ -4777,5 +4777,62 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Seuil de compactage automatique dépassé : la conversation est compactée avant l'envoi de la prochaine requête."
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Compatibilité Claude Code"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Les skills et agents des dossiers .claude que goose charge. S'applique aux nouvelles sessions."
+  },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Agents"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Annuler"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Trouvés dans ~/.claude et dans le dossier .claude de ce projet. Seuls les éléments cochés sont chargés dans goose."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "Rien trouvé dans les dossiers .claude."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Accueil + projet"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Accueil"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Projet"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Enregistrer"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Tout sélectionner"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Ne rien sélectionner"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{selected} sur {total} sélectionnés"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Skills"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Choisir les skills et agents Claude Code"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "Tous"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Choisir… ({count})"
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "Aucun"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Sélectionnés"
   }
 }

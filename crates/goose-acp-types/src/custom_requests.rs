@@ -1574,6 +1574,49 @@ pub struct ListSourcesResponse {
     pub sources: Vec<SourceEntry>,
 }
 
+/// List skills and agents found in `.claude` directories under the project and
+/// home directory, whether or not Claude Code compatibility loads them.
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcRequest)]
+#[request(
+    method = "_goose/unstable/sources/claude-candidates",
+    response = ListClaudeCandidatesResponse
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ListClaudeCandidatesRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_dir: Option<String>,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcResponse)]
+#[serde(rename_all = "camelCase")]
+pub struct ListClaudeCandidatesResponse {
+    pub candidates: Vec<ClaudeCandidate>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum ClaudeCandidateKind {
+    Skill,
+    Agent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum ClaudeCandidateLocation {
+    Home,
+    Project,
+    Both,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ClaudeCandidate {
+    pub kind: ClaudeCandidateKind,
+    pub name: String,
+    pub description: String,
+    pub location: ClaudeCandidateLocation,
+}
+
 /// A user-facing `@` mention target backed by an agent, recipe, or subrecipe source.
 #[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

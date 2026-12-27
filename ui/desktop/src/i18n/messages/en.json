@@ -245,6 +245,63 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Response Styles"
   },
+  "claudeCompatPicker.agents": {
+    "defaultMessage": "Agents"
+  },
+  "claudeCompatPicker.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "claudeCompatPicker.description": {
+    "defaultMessage": "Found in ~/.claude and this project’s .claude folder. Only checked items load in goose."
+  },
+  "claudeCompatPicker.empty": {
+    "defaultMessage": "Nothing found in .claude folders."
+  },
+  "claudeCompatPicker.locationBoth": {
+    "defaultMessage": "Home + project"
+  },
+  "claudeCompatPicker.locationHome": {
+    "defaultMessage": "Home"
+  },
+  "claudeCompatPicker.locationProject": {
+    "defaultMessage": "Project"
+  },
+  "claudeCompatPicker.save": {
+    "defaultMessage": "Save"
+  },
+  "claudeCompatPicker.selectAll": {
+    "defaultMessage": "Select all"
+  },
+  "claudeCompatPicker.selectNone": {
+    "defaultMessage": "Select none"
+  },
+  "claudeCompatPicker.selectedCount": {
+    "defaultMessage": "{selected} of {total} selected"
+  },
+  "claudeCompatPicker.skills": {
+    "defaultMessage": "Skills"
+  },
+  "claudeCompatPicker.title": {
+    "defaultMessage": "Choose Claude Code skills and agents"
+  },
+  "claudeCompatToggle.all": {
+    "defaultMessage": "All"
+  },
+  "claudeCompatToggle.choose": {
+    "defaultMessage": "Choose… ({count})"
+  },
+  "claudeCompatToggle.description": {
+    "defaultMessage": "Which skills and agents from .claude folders goose loads. Applies to new sessions."
+  },
+  "claudeCompatToggle.none": {
+    "defaultMessage": "None"
+  },
+  "claudeCompatToggle.selected": {
+    "defaultMessage": "Selected"
+  },
+  "claudeCompatToggle.title": {
+    "defaultMessage": "Claude Code compatibility"
+  },
   "configSettings.configReset": {
     "defaultMessage": "Configuration Reset"
   },

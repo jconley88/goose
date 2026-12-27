@@ -1,4 +1,5 @@
 pub mod base;
+pub mod claude_compat;
 pub mod declarative_providers;
 mod experiments;
 pub mod extension_install;

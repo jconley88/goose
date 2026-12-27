@@ -31,6 +31,15 @@ impl AcpConnection {
         Ok(ListSourcesResponse { sources })
     }
 
+    pub(super) async fn on_list_claude_candidates(
+        &self,
+        req: ListClaudeCandidatesRequest,
+    ) -> Result<ListClaudeCandidatesResponse, agent_client_protocol::Error> {
+        Ok(ListClaudeCandidatesResponse {
+            candidates: crate::sources::list_claude_candidates(req.project_dir.as_deref()),
+        })
+    }
+
     pub(super) async fn on_update_source(
         &self,
         req: UpdateSourceRequest,

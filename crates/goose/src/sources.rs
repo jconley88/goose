@@ -2,7 +2,9 @@
 //! methods. Skills live in `~/.agents/skills/` (or per-project under
 //! `<project>/.agents/skills/`). Projects live in `<dataDir>/projects/<slug>.md`.
 
+use crate::config::claude_compat::{claude_dir, claude_dirs, is_claude_dir, ClaudeCompatKind};
 use crate::config::paths::Paths;
+use crate::config::Config;
 use crate::skills::{
     build_skill_md, discover_skills, infer_skill_name, is_global_skill_dir,
     parse_skill_frontmatter, resolve_discoverable_skill_dir, resolve_skill_dir, skill_base_dir,
@@ -11,7 +13,9 @@ use crate::skills::{
 use crate::source_roots::SourceRoot;
 use agent_client_protocol::Error;
 use fs_err as fs;
-use goose_acp_types::custom_requests::{SourceEntry, SourceType};
+use goose_acp_types::custom_requests::{
+    ClaudeCandidate, ClaudeCandidateKind, ClaudeCandidateLocation, SourceEntry, SourceType,
+};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -442,6 +446,10 @@ fn reject_read_only_agent_file(path: &Path, additional_roots: &[SourceRoot]) -> 
     Ok(())
 }
 
+fn is_claude_agents_dir(dir: &Path) -> bool {
+    is_claude_dir(dir, ClaudeCompatKind::Agent)
+}
+
 fn is_global_agent_file(path: &Path) -> bool {
     let canonical_path = canonicalize_or_original(path);
     let mut global_roots = Vec::new();
@@ -449,7 +457,9 @@ fn is_global_agent_file(path: &Path) -> bool {
     if let Some(home) = dirs::home_dir() {
         global_roots.push(home.join(".agents").join("agents"));
         global_roots.push(home.join(".goose").join("agents"));
-        global_roots.push(home.join(".claude").join("agents"));
+        if Config::global().claude_compat().scans_claude_dirs() {
+            global_roots.push(claude_dir(&home, ClaudeCompatKind::Agent));
+        }
     }
     global_roots.push(Paths::config_dir().join("agents"));
 
@@ -480,10 +490,11 @@ fn resolve_agent_file_with_roots(
         .and_then(Path::file_name)
         .and_then(|name| name.to_str());
     let in_agent_dir = parent_name == Some("agents")
-        && matches!(
-            grandparent_name,
-            Some(".goose") | Some(".claude") | Some(".agents")
-        );
+        && match grandparent_name {
+            Some(".goose") | Some(".agents") => true,
+            Some(".claude") => Config::global().claude_compat().scans_claude_dirs(),
+            _ => false,
+        };
     let in_additional_root = additional_roots
         .iter()
         .any(|root| is_under_root(&canonical_file, &root.path));
@@ -491,6 +502,12 @@ fn resolve_agent_file_with_roots(
     if !canonical_file.is_file()
         || canonical_file.extension().and_then(|ext| ext.to_str()) != Some("md")
         || (!in_agent_dir && !is_global_agent_file(&canonical_file) && !in_additional_root)
+        || (canonical_file.parent().is_some_and(is_claude_agents_dir)
+            && !agent_source_entry(&canonical_file, false, false).is_ok_and(|entry| {
+                Config::global()
+                    .claude_compat()
+                    .allows(ClaudeCompatKind::Agent, &entry.name)
+            }))
     {
         return Err(Error::invalid_params().data(format!("Source \"{}\" not found", path)));
     }
@@ -503,6 +520,7 @@ fn list_agent_dirs(
     additional_roots: &[SourceRoot],
 ) -> Vec<(SourceRoot, bool)> {
     let mut dirs = Vec::new();
+    let claude_compat = Config::global().claude_compat().scans_claude_dirs();
     {
         let mut push = |path, global| {
             dirs.push((
@@ -516,14 +534,18 @@ fn list_agent_dirs(
         if let Some(working_dir) = working_dir {
             push(working_dir.join(".agents").join("agents"), false);
             push(working_dir.join(".goose").join("agents"), false);
-            push(working_dir.join(".claude").join("agents"), false);
+            if claude_compat {
+                push(claude_dir(working_dir, ClaudeCompatKind::Agent), false);
+            }
         }
 
         push(Paths::agents_dir(), true);
         if let Some(home) = dirs::home_dir() {
             push(home.join(".agents").join("agents"), true);
             push(home.join(".goose").join("agents"), true);
-            push(home.join(".claude").join("agents"), true);
+            if claude_compat {
+                push(claude_dir(&home, ClaudeCompatKind::Agent), true);
+            }
         }
         push(Paths::config_dir().join("agents"), true);
     }
@@ -544,8 +566,10 @@ fn list_agent_sources(
         .and_then(|working_dir| working_dir.canonicalize().ok());
     let mut seen = std::collections::HashSet::new();
     let mut sources = Vec::new();
+    let claude_compat = Config::global().claude_compat();
 
     for (root, global) in list_agent_dirs(working_dir.as_deref(), additional_roots) {
+        let claude_root = is_claude_agents_dir(&root.path);
         let canonical_root = match root.path.canonicalize() {
             Ok(path) => path,
             Err(_) => continue,
@@ -587,6 +611,9 @@ fn list_agent_sources(
                 global,
                 writable,
             ) {
+                Ok(source)
+                    if claude_root
+                        && !claude_compat.allows(ClaudeCompatKind::Agent, &source.name) => {}
                 Ok(source) => {
                     let key = source.name.to_lowercase();
                     if seen.insert(key) {
@@ -599,6 +626,76 @@ fn list_agent_sources(
     }
 
     sources
+}
+
+/// Skills and agents found in `.claude` directories under the project and home
+/// directory, whether or not they are selected. Same-named items found in both
+/// places become one entry, since a selection covers both.
+pub fn list_claude_candidates(project_dir: Option<&str>) -> Vec<ClaudeCandidate> {
+    let working_dir = project_dir
+        .map(str::trim)
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from);
+
+    let mut found: Vec<(ClaudeCandidateKind, String, String, bool)> = Vec::new();
+    for (skill, global) in crate::skills::claude_skill_candidates(working_dir.as_deref()) {
+        found.push((
+            ClaudeCandidateKind::Skill,
+            skill.name,
+            skill.description,
+            global,
+        ));
+    }
+
+    for (dir, global) in claude_dirs(working_dir.as_deref(), ClaudeCompatKind::Agent) {
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("md") {
+                continue;
+            }
+            if let Ok(source) = agent_source_entry(&path, global, false) {
+                found.push((
+                    ClaudeCandidateKind::Agent,
+                    source.name,
+                    source.description,
+                    global,
+                ));
+            }
+        }
+    }
+
+    let mut candidates: Vec<ClaudeCandidate> = Vec::new();
+    for (kind, name, description, global) in found {
+        let location = if global {
+            ClaudeCandidateLocation::Home
+        } else {
+            ClaudeCandidateLocation::Project
+        };
+        match candidates
+            .iter_mut()
+            .find(|candidate| candidate.kind == kind && candidate.name == name)
+        {
+            Some(existing) if existing.location != location => {
+                existing.location = ClaudeCandidateLocation::Both;
+            }
+            Some(_) => {}
+            None => candidates.push(ClaudeCandidate {
+                kind,
+                name,
+                description,
+                location,
+            }),
+        }
+    }
+    candidates.sort_by(|a, b| {
+        (a.kind == ClaudeCandidateKind::Agent)
+            .cmp(&(b.kind == ClaudeCandidateKind::Agent))
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+    candidates
 }
 
 fn create_agent_source(
@@ -1257,6 +1354,7 @@ mod tests {
     #[test]
     fn project_agent_sources_reject_external_symlinked_roots() {
         use std::os::unix::fs::symlink;
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", Some("all"))]);
 
         let tmp = TempDir::new().unwrap();
         let project = tmp.path().join("project");
@@ -1288,6 +1386,7 @@ mod tests {
     #[test]
     fn project_agent_sources_reject_external_symlinked_files() {
         use std::os::unix::fs::symlink;
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", Some("all"))]);
 
         let tmp = TempDir::new().unwrap();
         let project = tmp.path().join("project");
@@ -1410,6 +1509,7 @@ mod tests {
 
     #[test]
     fn project_agent_sources_preserve_directory_precedence() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", Some("all"))]);
         let tmp = TempDir::new().unwrap();
         let project = tmp.path().join("project");
         for (source_dir, unique_name) in [
@@ -1443,6 +1543,98 @@ mod tests {
             .collect();
         assert_eq!(shared.len(), 1);
         assert_eq!(shared[0].description, "from .agents");
+    }
+
+    /// Two skills and two agents under `<project>/.claude`; returns the skill dirs.
+    fn write_claude_project(project: &Path) -> (PathBuf, PathBuf) {
+        for name in ["picked-agent", "other-agent"] {
+            write_agent(
+                &claude_dir(project, ClaudeCompatKind::Agent).join(format!("{name}.md")),
+                name,
+                "from .claude",
+            );
+        }
+        let skill_dir = |name: &str| {
+            let dir = claude_dir(project, ClaudeCompatKind::Skill).join(name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(
+                dir.join("SKILL.md"),
+                build_skill_md(name, "from .claude", "body", &HashMap::new()),
+            )
+            .unwrap();
+            dir
+        };
+        (skill_dir("picked-skill"), skill_dir("other-skill"))
+    }
+
+    fn listed_names(source_type: SourceType, project: &Path) -> Vec<String> {
+        list_sources(Some(source_type), Some(project.to_str().unwrap()), false)
+            .unwrap()
+            .into_iter()
+            .map(|source| source.name)
+            .collect()
+    }
+
+    #[test]
+    fn claude_sources_are_ignored_without_claude_compat() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", None::<&str>)]);
+        let tmp = TempDir::new().unwrap();
+        let (picked_skill, _) = write_claude_project(tmp.path());
+
+        let agents = listed_names(SourceType::Agent, tmp.path());
+        let skills = listed_names(SourceType::Skill, tmp.path());
+
+        assert!(!agents.iter().any(|name| name.ends_with("-agent")));
+        assert!(!skills.iter().any(|name| name.ends_with("-skill")));
+        assert!(resolve_skill_dir(picked_skill.to_str().unwrap()).is_err());
+    }
+
+    #[test]
+    fn selected_claude_compat_loads_only_selected_sources() {
+        let _guard = env_lock::lock_env([
+            ("GOOSE_CLAUDE_COMPAT", Some("selected")),
+            (
+                "GOOSE_CLAUDE_COMPAT_SELECTED",
+                Some(r#"["skill:picked-skill", "agent:picked-agent"]"#),
+            ),
+        ]);
+        let tmp = TempDir::new().unwrap();
+        let (picked_skill, other_skill) = write_claude_project(tmp.path());
+
+        let agents = listed_names(SourceType::Agent, tmp.path());
+        let skills = listed_names(SourceType::Skill, tmp.path());
+
+        assert!(agents.contains(&"picked-agent".to_string()));
+        assert!(!agents.contains(&"other-agent".to_string()));
+        assert!(skills.contains(&"picked-skill".to_string()));
+        assert!(!skills.contains(&"other-skill".to_string()));
+        assert!(resolve_skill_dir(picked_skill.to_str().unwrap()).is_ok());
+        assert!(resolve_skill_dir(other_skill.to_str().unwrap()).is_err());
+
+        let other_agent = claude_dir(tmp.path(), ClaudeCompatKind::Agent).join("other-agent.md");
+        assert!(resolve_agent_file_with_roots(other_agent.to_str().unwrap(), &[]).is_err());
+    }
+
+    #[test]
+    fn claude_candidates_list_every_claude_source_regardless_of_mode() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", None::<&str>)]);
+        let tmp = TempDir::new().unwrap();
+        write_claude_project(tmp.path());
+
+        let candidates = list_claude_candidates(Some(tmp.path().to_str().unwrap()));
+
+        for (kind, name) in [
+            (ClaudeCandidateKind::Skill, "picked-skill"),
+            (ClaudeCandidateKind::Skill, "other-skill"),
+            (ClaudeCandidateKind::Agent, "picked-agent"),
+            (ClaudeCandidateKind::Agent, "other-agent"),
+        ] {
+            let candidate = candidates
+                .iter()
+                .find(|c| c.kind == kind && c.name == name)
+                .unwrap_or_else(|| panic!("missing candidate {name}"));
+            assert_ne!(candidate.location, ClaudeCandidateLocation::Home);
+        }
     }
 
     #[test]
@@ -1659,6 +1851,7 @@ mod tests {
 
     #[test]
     fn export_allows_discovered_read_only_skill() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", Some("all"))]);
         let tmp = TempDir::new().unwrap();
         let project = tmp.path();
         let claude_skill_dir = project.join(".claude").join("skills").join("portable");
@@ -1693,6 +1886,7 @@ mod tests {
 
     #[test]
     fn update_allows_discovered_read_only_skill() {
+        let _guard = env_lock::lock_env([("GOOSE_CLAUDE_COMPAT", Some("all"))]);
         let tmp = TempDir::new().unwrap();
         let project = tmp.path();
         let claude_skill_dir = project.join(".claude").join("skills").join("portable");
