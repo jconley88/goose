@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(đã cập nhật)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "goose {version} upstream đã phát hành. Rebase jc-main lên phiên bản đó để có nó ở đây."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "Có bản cập nhật!"
   },

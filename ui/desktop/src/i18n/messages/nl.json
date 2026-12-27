@@ -4724,6 +4724,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(up-to-date)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "Upstream goose {version} is uit. Rebase jc-main erop om het hier te krijgen."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "Er is een update!"
   },

@@ -20,6 +20,7 @@ describe('UpdateSection install', () => {
   beforeEach(() => {
     window.electron.getVersion = vi.fn(() => '1.51.0');
     window.electron.getUpdateState = vi.fn().mockResolvedValue(null);
+    window.electron.getUpstreamRelease = vi.fn().mockResolvedValue(null);
     window.electron.getAutoDownloadDisabled = vi.fn().mockResolvedValue(false);
     window.electron.onUpdaterEvent = vi.fn((callback: UpdaterCallback) => {
       sendUpdaterEvent = callback;

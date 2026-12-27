@@ -43,6 +43,10 @@ const i18n = defineMessages({
     id: 'updateSection.upToDate',
     defaultMessage: '(up to date)',
   },
+  upstreamRelease: {
+    id: 'updateSection.upstreamRelease',
+    defaultMessage: 'Upstream goose {version} is out. Rebase jc-main onto it to get it here.',
+  },
   checkForUpdates: {
     id: 'updateSection.checkForUpdates',
     defaultMessage: 'Check for Updates',
@@ -87,13 +91,7 @@ const i18n = defineMessages({
 });
 
 type UpdateStatus =
-  | 'idle'
-  | 'checking'
-  | 'downloading'
-  | 'installing'
-  | 'success'
-  | 'error'
-  | 'ready';
+  'idle' | 'checking' | 'downloading' | 'installing' | 'success' | 'error' | 'ready';
 
 interface UpdateInfo {
   currentVersion: string;
@@ -114,6 +112,7 @@ export default function UpdateSection() {
     currentVersion: '',
   });
   const [progress, setProgress] = useState<number>(0);
+  const [upstreamVersion, setUpstreamVersion] = useState<string | null>(null);
   const [disableAutoDownload, setDisableAutoDownload] = useState<boolean>(false);
   const [autoDownloadForcedByEnv, setAutoDownloadForcedByEnv] = useState<boolean>(false);
   const progressTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -130,8 +129,13 @@ export default function UpdateSection() {
           isUpdateAvailable: state.updateAvailable,
           latestVersion: state.latestVersion,
         }));
+        if (state.updateAvailable && state.downloaded) {
+          setUpdateStatus('ready');
+        }
       }
     });
+
+    window.electron.getUpstreamRelease().then(setUpstreamVersion);
 
     window.electron.getSetting('disableAutoDownload').then((stored) => {
       setDisableAutoDownload(!!stored);
@@ -184,6 +188,10 @@ export default function UpdateSection() {
           }
           break;
         }
+
+        case 'upstream-release-available':
+          setUpstreamVersion((event.data as UpdateEventData)?.version ?? null);
+          break;
 
         case 'update-downloaded':
           setUpdateStatus('ready');
@@ -339,6 +347,12 @@ export default function UpdateSection() {
           <span className="text-text-primary"> {intl.formatMessage(i18n.upToDate)}</span>
         )}
       </div>
+
+      {upstreamVersion && (
+        <p className="text-xs text-text-secondary mb-4">
+          {intl.formatMessage(i18n.upstreamRelease, { version: upstreamVersion })}
+        </p>
+      )}
 
       <div className="flex gap-2">
         <div className="flex items-center gap-2">

@@ -16,6 +16,17 @@ import { githubUpdater, isInstallerManaged } from './githubUpdater';
 import { loadRecentDirs } from './recentDirs';
 import { errorMessage } from './conversionUtils';
 import {
+  claimUpstreamNotification,
+  fetchUpstreamStableVersion,
+  ForkBuild,
+  forkBuildsDir,
+  installForkBuild,
+  isNewerBuild,
+  readLatestBuild,
+  usesForkBuilds,
+  watchForBuilds,
+} from './forkBuildUpdater';
+import {
   trackUpdateCheckStarted,
   trackUpdateCheckCompleted,
   trackUpdateDownloadStarted,
@@ -36,7 +47,19 @@ let githubUpdateInfo: {
 } = {};
 
 // Store update state
-let lastUpdateState: { updateAvailable: boolean; latestVersion?: string } | null = null;
+let lastUpdateState: {
+  updateAvailable: boolean;
+  latestVersion?: string;
+  downloaded?: boolean;
+} | null = null;
+
+let forkBuild: ForkBuild | null = null;
+let forkInstall: Promise<void> | null = null;
+let forkNotification: Notification | null = null;
+let upstreamNotification: Notification | null = null;
+let upstreamVersion: string | null = null;
+
+const UPSTREAM_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 // Track last reported progress to prevent backward jumps
 let lastReportedProgress = 0;
@@ -77,7 +100,57 @@ export function registerUpdateIpcHandlers() {
   log.info('Registering update IPC handlers...');
   ipcUpdateHandlersRegistered = true;
 
-  // IPC handlers for renderer process
+  if (usesForkBuilds()) {
+    registerForkBuildIpcHandlers();
+  } else {
+    registerReleaseIpcHandlers();
+  }
+
+  ipcMain.handle('get-current-version', () => {
+    return autoUpdater.currentVersion.version;
+  });
+
+  ipcMain.handle('get-update-state', () => {
+    return lastUpdateState;
+  });
+
+  ipcMain.handle('is-using-github-fallback', () => {
+    return isUsingGitHubFallback;
+  });
+
+  ipcMain.handle('get-auto-download-disabled', () => {
+    return autoDownloadDisabled;
+  });
+}
+
+function registerForkBuildIpcHandlers() {
+  ipcMain.handle('check-for-updates', async () => {
+    void checkUpstreamRelease();
+    return { updateInfo: null, error: await checkForkBuild() };
+  });
+
+  ipcMain.handle('get-upstream-release', () => upstreamVersion);
+
+  // Fork builds are already on disk, so there is nothing to download.
+  ipcMain.handle('download-update', () => {
+    if (forkBuild) {
+      sendStatusToWindow('update-downloaded', { version: forkBuild.version });
+    }
+    return { success: true, error: null };
+  });
+
+  ipcMain.handle('install-update', async () => {
+    try {
+      await installCurrentForkBuild();
+      return { success: true, error: null };
+    } catch (error) {
+      log.error('Error installing fork build:', error);
+      return { success: false, error: errorMessage(error, 'Unknown error') };
+    }
+  });
+}
+
+function registerReleaseIpcHandlers() {
   ipcMain.handle('check-for-updates', async () => {
     const currentVersion = autoUpdater.currentVersion?.version || app.getVersion();
     const checkStartTime = Date.now();
@@ -321,22 +394,101 @@ export function registerUpdateIpcHandlers() {
       };
     }
   });
+}
 
-  ipcMain.handle('get-current-version', () => {
-    return autoUpdater.currentVersion.version;
-  });
+async function checkForkBuild(): Promise<string | null> {
+  sendStatusToWindow('checking-for-update');
+  const currentVersion = app.getVersion();
+  try {
+    const build = await readLatestBuild(forkBuildsDir());
+    if (build && isNewerBuild(build.version, currentVersion)) {
+      const isNew = forkBuild?.version !== build.version;
+      forkBuild = build;
+      updateAvailable = true;
+      lastUpdateState = { updateAvailable: true, latestVersion: build.version, downloaded: true };
+      updateTrayIcon(true);
+      sendStatusToWindow('update-available', { version: build.version });
+      sendStatusToWindow('update-downloaded', { version: build.version });
+      if (isNew) {
+        showForkBuildNotification(build);
+      }
+    } else {
+      forkBuild = null;
+      updateAvailable = false;
+      lastUpdateState = { updateAvailable: false };
+      updateTrayIcon(false);
+      sendStatusToWindow('update-not-available', { version: currentVersion });
+    }
+    return null;
+  } catch (error) {
+    log.error('Error checking for fork builds:', error);
+    const message = errorMessage(error, 'Could not read the fork builds folder');
+    sendStatusToWindow('error', message);
+    return message;
+  }
+}
 
-  ipcMain.handle('get-update-state', () => {
-    return lastUpdateState;
-  });
+function installCurrentForkBuild(): Promise<void> {
+  if (!forkBuild) {
+    return Promise.reject(new Error('No newer fork build to install.'));
+  }
+  if (!forkInstall) {
+    forkInstall = installForkBuild(forkBuildsDir(), forkBuild).finally(() => {
+      forkInstall = null;
+    });
+  }
+  return forkInstall;
+}
 
-  ipcMain.handle('is-using-github-fallback', () => {
-    return isUsingGitHubFallback;
+function showForkBuildNotification(build: ForkBuild) {
+  forkNotification?.close();
+  forkNotification = new Notification({
+    title: 'Fork build ready',
+    body: `Version ${build.version} is ready. Click to install it and restart Goose.`,
   });
+  forkNotification.on('click', () => {
+    installCurrentForkBuild().catch((error) => {
+      log.error('Error installing fork build from notification:', error);
+      new Notification({
+        title: 'Update failed',
+        body: errorMessage(error, 'Goose could not install the fork build.'),
+      }).show();
+    });
+  });
+  forkNotification.show();
+}
 
-  ipcMain.handle('get-auto-download-disabled', () => {
-    return autoDownloadDisabled;
-  });
+async function checkUpstreamRelease() {
+  try {
+    const version = await fetchUpstreamStableVersion();
+    if (!isNewerBuild(version, app.getVersion())) {
+      upstreamVersion = null;
+      return;
+    }
+    upstreamVersion = version;
+    sendStatusToWindow('upstream-release-available', { version });
+    if (await claimUpstreamNotification(version)) {
+      upstreamNotification?.close();
+      upstreamNotification = new Notification({
+        title: 'New upstream goose release',
+        body: `goose ${version} is out. Rebase jc-main onto it to get it in your fork build.`,
+      });
+      upstreamNotification.show();
+    }
+  } catch (error) {
+    log.warn('Could not check for an upstream goose release:', error);
+  }
+}
+
+function setupForkBuildUpdater() {
+  const dir = forkBuildsDir();
+  log.info(`Updating from local fork builds in ${dir}`);
+  setTimeout(() => {
+    void checkForkBuild();
+    void checkUpstreamRelease();
+  }, 5000);
+  setInterval(() => void checkUpstreamRelease(), UPSTREAM_CHECK_INTERVAL_MS);
+  watchForBuilds(dir, () => void checkForkBuild());
 }
 
 // Configure auto-updater
@@ -348,6 +500,11 @@ export function setupAutoUpdater() {
   log.info(`App is packaged: ${app.isPackaged}`);
   log.info(`App path: ${app.getAppPath()}`);
   log.info(`Resources path: ${process.resourcesPath}`);
+
+  if (usesForkBuilds()) {
+    setupForkBuildUpdater();
+    return;
+  }
 
   // Set the feed URL for GitHub releases
   const feedConfig = {

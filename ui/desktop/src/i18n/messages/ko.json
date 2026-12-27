@@ -4523,6 +4523,9 @@
   "updateSection.upToDate": {
     "defaultMessage": "(최신 상태)"
   },
+  "updateSection.upstreamRelease": {
+    "defaultMessage": "업스트림 goose {version}이(가) 출시되었습니다. 여기에서 사용하려면 jc-main을 해당 버전으로 리베이스하세요."
+  },
   "updateSection.updateAvailable": {
     "defaultMessage": "업데이트가 있습니다!"
   },
