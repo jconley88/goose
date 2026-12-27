@@ -6,7 +6,7 @@
 #   GOOSE_BUILD_WORKTREE  build worktree (default: <repo>/.worktrees/jc-build)
 #   GOOSE_FORK_BUILDS     publish folder (default: ~/.local/share/goose-fork-builds)
 #   GOOSE_BUILD_FORCE=1   rebuild even if jc-main's tip already has a jc-build tag
-#   GOOSE_BUILDS_KEEP     how many of the newest .debs to keep (default 3; the installed one is always kept)
+#   GOOSE_BUILDS_KEEP     how many of the newest .debs to keep (default 3; the installed one and the one installed before it are always kept)
 set -euo pipefail
 
 # Hooks run with GIT_DIR and friends set; they would point git -C at the wrong repo.
@@ -28,11 +28,15 @@ if ! flock -n 9; then
 fi
 
 # Moves to the desktop trash rather than deleting, so a pruned build can still be recovered.
+# The build installed before the current one is kept too, as the rollback target.
 prune_old_builds() {
-  local keep=${GOOSE_BUILDS_KEEP:-3} installed f
+  local keep=${GOOSE_BUILDS_KEEP:-3} installed previous f
   installed=$(dpkg-query -W -f='${Version}' goose 2>/dev/null || true)
+  previous=$(grep -hs ' status installed goose:' /var/log/dpkg.log.1 /var/log/dpkg.log \
+    | awk -v cur="$installed" '$NF != cur {v=$NF} END {print v}')
   command ls -t "$OUT"/goose_*.deb | tail -n +$((keep + 1)) | while read -r f; do
     [ "$(basename "$f")" = "goose_${installed}_amd64.deb" ] && continue
+    [ -n "$previous" ] && [ "$(basename "$f")" = "goose_${previous}_amd64.deb" ] && continue
     echo "Moving old build to trash: $(basename "$f")"
     gio trash "$f"
   done
