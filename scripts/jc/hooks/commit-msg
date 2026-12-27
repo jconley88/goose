@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Commits on jc-main must say which intent they belong to (jon.conley/upstream-sync-strategy.md).
+# Requires an "Intent: <id>" trailer ("Intent: none" for housekeeping) and adds
+# "Session: <claude session id>" ("Session: none" outside Claude Code).
+set -euo pipefail
+msg=$1
+
+[ "$(git symbolic-ref --short -q HEAD)" = jc-main ] || exit 0
+[ -e "$(git rev-parse --git-path MERGE_HEAD)" ] && exit 0
+
+intents=$(git stripspace --strip-comments < "$msg" | git interpret-trailers --parse | sed -n 's/^Intent: *//p')
+count=$(printf '%s' "$intents" | grep -c . || true)
+if [ "$count" -ne 1 ]; then
+  cat >&2 <<'EOF'
+commit-msg: commits on jc-main need exactly one "Intent: <id>" trailer
+("Intent: none" for housekeeping: notes, metadata, workflow setup).
+Put it in the last paragraph of the message, together with any other
+trailers such as Co-Authored-By. Intents are listed in jon.conley/intents/index.md.
+EOF
+  exit 1
+fi
+if ! printf '%s' "$intents" | grep -qE '^(none|[a-z0-9]+(-[a-z0-9]+)*)$'; then
+  echo "commit-msg: intent id \"$intents\" must be lowercase words joined by hyphens, or none" >&2
+  exit 1
+fi
+root=$(git rev-parse --show-toplevel)
+if [ "$intents" != none ] && [ ! -e "$root/jon.conley/intents/$intents.md" ]; then
+  echo "commit-msg: \"$intents\" is a new intent; record it with /record-intent" >&2
+fi
+
+git interpret-trailers --in-place --if-exists doNothing \
+  --trailer "Session: ${CLAUDE_CODE_SESSION_ID:-none}" "$msg"

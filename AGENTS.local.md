@@ -17,8 +17,9 @@ The toolchain and deps are installed and the app has been built.
 
 ## Branches
 - `main` mirrors upstream `aaif-goose/goose` main (remote `upstream`); never commit to it.
-- `jc-main` is the long-running fork branch: all my changes live here, rebased onto `upstream/main`. Builds for daily use come from `jc-main`.
+- `jc-main` is the long-running fork branch: all my changes live here, rebased onto upstream stable release tags (currently `v1.64.0`), not `upstream/main`. Builds for daily use come from `jc-main`.
 - Commits and merges on `jc-main` start a `.deb` build automatically (hooks; see `jon.conley/deb-build-and-install.md`), but rebases don't: after rebasing onto upstream, run `scripts/jc/build-deb.sh` by hand (outside the sandbox).
+- `jc-main` is one commit per intent (plus one housekeeping commit), with each intent's product goals in `jon.conley/intents/`. A commit on `jc-main` needs an `Intent: <id>` trailer in its last paragraph (`Intent: none` for notes, metadata and workflow setup); the `commit-msg` hook rejects it otherwise and adds `Session:` itself. Changes to an existing intent go in as ordinary commits with that intent's id (subjects are free, so `[skip build]` works); the sync squashes them into the intent's commit. See `jon.conley/upstream-sync-strategy.md`.
 
 ## Worktrees
 - Work in the main checkout when possible; avoid worktrees.
