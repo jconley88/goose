@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Start a fork build in the background when jc-main gets a commit or a merge.
+# Installed as both post-commit and post-merge. Skip one with "[skip build]" in the subject line.
+[ "$(git symbolic-ref --short -q HEAD)" = jc-main ] || exit 0
+git log -1 --format=%s | grep -qF '[skip build]' && exit 0
+root=$(git rev-parse --show-toplevel)
+nohup setsid "$root/scripts/jc/build-deb.sh" >/dev/null 2>&1 &
